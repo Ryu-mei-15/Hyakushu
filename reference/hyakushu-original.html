@@ -1,0 +1,140 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f4f1eb"><title>百首｜爆速百人一首</title><style>
+:root{--paper:#f7f4ed;--ink:#23372e;--muted:#69766b;--green:#174e40;--red:#a8493b;--line:#dcded4;--white:#fffefa}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;line-height:1.55}button,select,input{font:inherit}button{cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d39448;outline-offset:3px}button{transition:background .15s,transform .15s}button:active{transform:scale(.99)}.shell{max-width:1050px;margin:auto;padding:24px 28px 48px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:18px;gap:18px}.brand{display:flex;align-items:center;gap:12px}.crest{width:44px;height:44px;background:var(--green);color:white;display:grid;place-items:center;border-radius:10px;font:27px serif}.brand strong{font:700 29px serif;letter-spacing:.1em}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:.08em}.status{font-size:13px;color:var(--muted)}nav{display:flex;gap:8px;margin:24px 0 26px;overflow:auto}nav button{border:0;background:none;padding:10px 16px;color:var(--muted);border-radius:8px;white-space:nowrap}nav button.active{background:var(--green);color:#fff}.intro{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:18px}h1{font-size:clamp(25px,4vw,36px);letter-spacing:.02em;line-height:1.25;margin:0 0 7px}p{margin:0}.sub{color:var(--muted);font-size:15px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}.stat{padding:14px 18px;border-radius:12px;background:var(--white);border:1px solid var(--line)}.stat label{font-size:13px;color:var(--muted);display:block}.stat b{font-size:30px;font-weight:650;line-height:1.4}.stat small{font-size:13px;color:var(--muted)}.meter{height:5px;background:#e1e5dc;border-radius:6px;overflow:hidden;margin-top:7px}.meter span{display:block;height:100%;background:var(--green)}.workspace{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(225px,1fr);gap:20px}.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:24px}.panel-title{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}.settings{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}select,input{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px}.question{background:#194c3e;color:#fff;border-radius:12px;min-height:175px;text-align:center;padding:25px 14px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}.question:before,.question:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff25;border-radius:50%;pointer-events:none}.question:before{top:-150px;right:-70px}.question:after{bottom:-160px;left:-80px}.question small{font-size:13px;color:#d4e5d8}.verse{font-family:"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(24px,4vw,36px);letter-spacing:.12em;line-height:1.7;margin:10px 0}.verse.full{font-size:clamp(19px,3vw,24px);letter-spacing:.05em}.option-label{color:var(--muted);font-size:14px;margin:18px 0 9px}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{min-height:92px;text-align:left;padding:13px 14px;border-radius:9px;border:1px solid #b8c1b5;background:#fcfbf5;font-family:"Yu Mincho",serif;font-size:17px;line-height:1.7;display:flex;gap:9px;align-items:center}.option span{white-space:pre-line}.option kbd{font:11px sans-serif;color:#64796a;background:#e8ece1;border-radius:4px;min-width:19px;text-align:center;padding:3px}.option:hover:not(:disabled){border-color:var(--green);background:#edf4e9}.option.correct{background:#deeee0;border-color:#478160}.option.wrong{background:#fae2db;border-color:#b25b4e}.feedback{margin-top:16px;padding:12px 14px;background:var(--paper);border-radius:8px;font-size:14px;min-height:48px}.feedback b{color:var(--green)}.feedback .incorrect{color:var(--red)}.primary{border:0;background:var(--green);color:white;border-radius:8px;padding:12px 20px;font-weight:bold}.primary:disabled{opacity:.4;cursor:default}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}.plain{border:0;background:transparent;text-decoration:underline;color:var(--muted);padding:8px}.side h2{margin:0 0 12px;font-size:19px}.side p{font-size:14px;color:var(--muted)}.side .group{padding:15px 0;border-bottom:1px solid var(--line)}.side .group:last-child{border:0}.group strong{font-size:15px;display:block;margin-bottom:4px}.tag{display:inline-block;border:1px solid #cbd5c8;color:var(--green);padding:2px 7px;border-radius:5px;font-size:12px}.keys{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.keys span{background:#edf0e5;display:grid;place-items:center;width:32px;height:32px;border-radius:5px;font:19px serif}.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}.poem{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:16px;cursor:pointer}.poem:hover{border-color:var(--green)}.poem-top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:6px}.poem .key{color:var(--green);font:700 22px serif;margin:9px 0}.poem p{font:16px/1.7 serif}.poem .lower{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.filters input{flex:1;min-width:180px}.flash{text-align:center;padding:24px 16px}.flash .answer{font:24px/1.8 serif;white-space:pre-line;padding:20px 0;min-height:110px}.flash-buttons{display:flex;gap:10px;justify-content:center}.secondary{background:#fff;border:1px solid #b8c1b5;border-radius:8px;padding:12px 20px}.review-row{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.review-row .key{font:22px serif}.empty{padding:38px 10px;text-align:center;color:var(--muted)}footer{font-size:12px;color:var(--muted);margin-top:28px;text-align:center}@media(max-width:720px){.shell{padding:16px 14px 30px}.workspace{grid-template-columns:1fr}.panel{padding:16px}.status{display:none}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:24px}.stat label{font-size:12px}.option{font-size:16px;padding:10px;min-height:94px}.side{order:2}.intro{align-items:start;flex-direction:column}nav{margin:16px 0 20px}nav button{padding:10px 12px}}
+</style></head><body><div class="shell"><header><div class="brand"><div class="crest">百</div><div><strong>百首</strong><small>HYAKUSHU · 百人一首暗記</small></div></div><div class="status">学習記録はこの端末に保存</div></header><nav id="nav"></nav><main id="main"></main><footer>小倉百人一首 · 歴史的仮名遣いで掲載　/　<a href="https://www.koryu.or.jp/Portals/0/resources/taipei/ez3_contents_nsf/15/39F332E2314D35BE49257F450016EAB2/%24FILE/20153nihongokenshuresume2.pdf" target="_blank" rel="noopener">決まり字の参考資料</a></footer></div><script>
+const raw = `あきのたの かりほのいほの とまをあらみ|わがころもでは つゆにぬれつつ
+はるすぎて なつきにけらし しろたへの|ころもほすてふ あまのかぐやま
+あしびきの やまどりのをの しだりをの|ながながしよを ひとりかもねむ
+たごのうらに うちいでてみれば しろたへの|ふじのたかねに ゆきはふりつつ
+おくやまに もみぢふみわけ なくしかの|こゑきくときぞ あきはかなしき
+かささぎの わたせるはしに おくしもの|しろきをみれば よぞふけにける
+あまのはら ふりさけみれば かすがなる|みかさのやまに いでしつきかも
+わがいほは みやこのたつみ しかぞすむ|よをうぢやまと ひとはいふなり
+はなのいろは うつりにけりな いたづらに|わがみよにふる ながめせしまに
+これやこの ゆくもかへるも わかれては|しるもしらぬも あふさかのせき
+わたのはら やそしまかけて こぎいでぬと|ひとにはつげよ あまのつりぶね
+あまつかぜ くものかよひぢ ふきとぢよ|をとめのすがた しばしとどめむ
+つくばねの みねよりおつる みなのがは|こひぞつもりて ふちとなりぬる
+みちのくの しのぶもぢずり たれゆゑに|みだれそめにし われならなくに
+きみがため はるののにいでて わかなつむ|わがころもでに ゆきはふりつつ
+たちわかれ いなばのやまの みねにおふる|まつとしきかば いまかへりこむ
+ちはやぶる かみよもきかず たつたがは|からくれなゐに みづくくるとは
+すみのえの きしによるなみ よるさへや|ゆめのかよひぢ ひとめよくらむ
+なにはがた みじかきあしの ふしのまも|あはでこのよを すぐしてよとや
+わびぬれば いまはたおなじ なにはなる|みをつくしても あはむとぞおもふ
+いまこむと いひしばかりに ながつきの|ありあけのつきを まちいでつるかな
+ふくからに あきのくさきの しをるれば|むべやまかぜを あらしといふらむ
+つきみれば ちぢにものこそ かなしけれ|わがみひとつの あきにはあらねど
+このたびは ぬさもとりあへず たむけやま|もみぢのにしき かみのまにまに
+なにしおはば あふさかやまの さねかづら|ひとにしられで くるよしもがな
+をぐらやま みねのもみぢば こころあらば|いまひとたびの みゆきまたなむ
+みかのはら わきてながるる いづみがは|いつみきとてか こひしかるらむ
+やまざとは ふゆぞさびしさ まさりける|ひとめもくさも かれぬとおもへば
+こころあてに をらばやをらむ はつしもの|おきまどはせる しらぎくのはな
+ありあけの つれなくみえし わかれより|あかつきばかり うきものはなし
+あさぼらけ ありあけのつきと みるまでに|よしののさとに ふれるしらゆき
+やまがはに かぜのかけたる しがらみは|ながれもあへぬ もみぢなりけり
+ひさかたの ひかりのどけき はるのひに|しづこころなく はなのちるらむ
+たれをかも しるひとにせむ たかさごの|まつもむかしの ともならなくに
+ひとはいさ こころもしらず ふるさとは|はなぞむかしの かににほひける
+なつのよは まだよひながら あけぬるを|くものいづこに つきやどるらむ
+しらつゆに かぜのふきしく あきののは|つらぬきとめぬ たまぞちりける
+わすらるる みをばおもはず ちかひてし|ひとのいのちの をしくもあるかな
+あさぢふの をののしのはら しのぶれど|あまりてなどか ひとのこひしき
+しのぶれど いろにいでにけり わがこひは|ものやおもふと ひとのとふまで
+こひすてふ わがなはまだき たちにけり|ひとしれずこそ おもひそめしか
+ちぎりきな かたみにそでを しぼりつつ|すゑのまつやま なみこさじとは
+あひみての のちのこころに くらぶれば|むかしはものを おもはざりけり
+あふことの たえてしなくは なかなかに|ひとをもみをも うらみざらまし
+あはれとも いふべきひとは おもほえで|みのいたづらに なりぬべきかな
+ゆらのとを わたるふなびと かぢをたえ|ゆくへもしらぬ こひのみちかな
+やへむぐら しげれるやどの さびしきに|ひとこそみえね あきはきにけり
+かぜをいたみ いはうつなみの おのれのみ|くだけてものを おもふころかな
+みかきもり ゑじのたくひの よるはもえ|ひるはきえつつ ものをこそおもへ
+きみがため をしからざりし いのちさへ|ながくもがなと おもひけるかな
+かくとだに えやはいぶきの さしもぐさ|さしもしらじな もゆるおもひを
+あけぬれば くるるものとは しりながら|なほうらめしき あさぼらけかな
+なげきつつ ひとりぬるよの あくるまは|いかにひさしき ものとかはしる
+わすれじの ゆくすゑまでは かたければ|けふをかぎりの いのちともがな
+たきのおとは たえてひさしく なりぬれど|なこそながれて なほきこえけれ
+あらざらむ このよのほかの おもひでに|いまひとたびの あふこともがな
+めぐりあひて みしやそれとも わかぬまに|くもがくれにし よはのつきかな
+ありまやま ゐなのささはら かぜふけば|いでそよひとを わすれやはする
+やすらはで ねなましものを さよふけて|かたぶくまでの つきをみしかな
+おほえやま いくののみちの とほければ|まだふみもみず あまのはしだて
+いにしへの ならのみやこの やへざくら|けふここのへに にほひぬるかな
+よをこめて とりのそらねは はかるとも|よにあふさかの せきはゆるさじ
+いまはただ おもひたえなむ とばかりを|ひとづてならで いふよしもがな
+あさぼらけ うぢのかはぎり たえだえに|あらはれわたる せぜのあじろぎ
+うらみわび ほさぬそでだに あるものを|こひにくちなむ なこそをしけれ
+もろともに あはれとおもへ やまざくら|はなよりほかに しるひともなし
+はるのよの ゆめばかりなる たまくらに|かひなくたたむ なこそをしけれ
+こころにも あらでうきよに ながらへば|こひしかるべき よはのつきかな
+あらしふく みむろのやまの もみぢばは|たつたのかはの にしきなりけり
+さびしさに やどをたちいでて ながむれば|いづこもおなじ あきのゆふぐれ
+ゆふされば かどたのいなば おとづれて|あしのまろやに あきかぜぞふく
+おとにきく たかしのはまの あだなみは|かけじやそでの ぬれもこそすれ
+たかさごの をのへのさくら さきにけり|とやまのかすみ たたずもあらなむ
+うかりける ひとをはつせの やまおろしよ|はげしかれとは いのらぬものを
+ちぎりおきし させもがつゆを いのちにて|あはれことしの あきもいぬめり
+わたのはら こぎいでてみれば ひさかたの|くもゐにまがふ おきつしらなみ
+せをはやみ いはにせかるる たきがはの|われてもすゑに あはむとぞおもふ
+あはぢしま かよふちどりの なくこゑに|いくよねざめぬ すまのせきもり
+あきかぜに たなびくくもの たえまより|もれいづるつきの かげのさやけさ
+ながからむ こころもしらず くろかみの|みだれてけさは ものをこそおもへ
+ほととぎす なきつるかたを ながむれば|ただありあけの つきぞのこれる
+おもひわび さてもいのちは あるものを|うきにたへぬは なみだなりけり
+よのなかよ みちこそなけれ おもひいる|やまのおくにも しかぞなくなる
+ながらへば またこのごろや しのばれむ|うしとみしよぞ いまはこひしき
+よもすがら ものおもふころは あけやらで|ねやのひまさへ つれなかりけり
+なげけとて つきやはものを おもはする|かこちがほなる わがなみだかな
+むらさめの つゆもまだひぬ まきのはに|きりたちのぼる あきのゆふぐれ
+なにはえの あしのかりねの ひとよゆゑ|みをつくしてや こひわたるべき
+たまのをよ たえなばたえね ながらへば|しのぶることの よわりもぞする
+みせばやな をじまのあまの そでだにも|ぬれにぞぬれし いろはかはらず
+きりぎりす なくやしもよの さむしろに|ころもかたしき ひとりかもねむ
+わがそでは しほひにみえぬ おきのいしの|ひとこそしらね かわくまもなし
+よのなかは つねにもがもな なぎさこぐ|あまのをぶねの つなでかなしも
+みよしのの やまのあきかぜ さよふけて|ふるさとさむく ころもうつなり
+おほけなく うきよのたみに おほふかな|わがたつそまに すみぞめのそで
+はなさそふ あらしのにはの ゆきならで|ふりゆくものは わがみなりけり
+こぬひとを まつほのうらの ゆふなぎに|やくやもしほの みもこがれつつ
+かぜそよぐ ならのをがはの ゆふぐれは|みそぎぞなつの しるしなりける
+ひともをし ひともうらめし あぢきなく|よをおもふゆゑに ものおもふみは
+ももしきや ふるきのきばの しのぶにも|なほあまりある むかしなりけり`;
+const authors = "天智天皇|持統天皇|柿本人麻呂|山部赤人|猿丸大夫|中納言家持|阿倍仲麻呂|喜撰法師|小野小町|蝉丸|参議篁|僧正遍昭|陽成院|河原左大臣|光孝天皇|中納言行平|在原業平朝臣|藤原敏行朝臣|伊勢|元良親王|素性法師|文屋康秀|大江千里|菅家|三条右大臣|貞信公|中納言兼輔|源宗于朝臣|凡河内躬恒|壬生忠岑|坂上是則|春道列樹|紀友則|藤原興風|紀貫之|清原深養父|文屋朝康|右近|参議等|平兼盛|壬生忠見|清原元輔|権中納言敦忠|中納言朝忠|謙徳公|曽禰好忠|恵慶法師|源重之|大中臣能宣朝臣|藤原義孝|藤原実方朝臣|藤原道信朝臣|右大将道綱母|儀同三司母|大納言公任|和泉式部|紫式部|大弐三位|赤染衛門|小式部内侍|伊勢大輔|清少納言|左京大夫道雅|権中納言定頼|相模|前大僧正行尊|周防内侍|三条院|能因法師|良暹法師|大納言経信|祐子内親王家紀伊|前中納言匡房|源俊頼朝臣|藤原基俊|法性寺入道前関白太政大臣|崇徳院|源兼昌|左京大夫顕輔|待賢門院堀河|後徳大寺左大臣|道因法師|皇太后宮大夫俊成|藤原清輔朝臣|俊恵法師|西行法師|寂蓮法師|皇嘉門院別当|式子内親王|殷富門院大輔|後京極摂政前太政大臣|二条院讃岐|鎌倉右大臣|参議雅経|前大僧正慈円|入道前太政大臣|権中納言定家|従二位家隆|後鳥羽院|順徳院".split("|");
+const normalize=s=>s.replaceAll(" ","").replaceAll("を","お").replaceAll("ゐ","い").replaceAll("ゑ","え").replaceAll("ぢ","じ").replaceAll("づ","ず");
+const poems=raw.split("\n").map((line,i)=>{const [upper,lower]=line.split("|");return {id:i+1,upper,lower,author:authors[i],key:""}});
+const keys="あきの はるす あし たご おく かさ あまの わがい はなの これ わたのはらや あまつ つく みち きみがためは たち ちは す なにはが わび いまこ ふ つき この なにし をぐ みかの やまざ こころあ ありあ あさぼらけあ やまが ひさ たれ ひとは なつ しら わすら あさぢ しの こひ ちぎりき あひ あふこ あはれ ゆら やへ かぜを みかき きみがためを かく あけ なげき わすれ たき あらざ め ありま やす おほえ いに よを いまは あさぼらけう うら もろ はるの こころに あらし さ ゆふ おと たか うか ちぎりお わたのはらこ せ あはぢ あきか ながか ほ おも よのなかよ ながら よも なげけ む なにはえ たま みせ きり わがそ よのなかは みよ おほけ はなさ こぬ かぜそ ひとも もも".split(" ");
+poems.forEach((p,i)=>p.key=keys[i]);
+
+</script><script>
+let data={};try{data=JSON.parse(localStorage.getItem('hyakushu-v1')||'{}')||{}}catch{}
+const stats=p=>data[p.id]||{right:0,wrong:0,streak:0};
+const mastered=p=>stats(p).streak>=3;
+let page='quiz',scope='all',promptMode='key',q=null,options=[],selected=null,flipped=false,flashP=null,search='',filter='all',session=0,hit=0,started=Date.now(),last=null,onlyWeak=false;
+const main=document.getElementById('main'), nav=document.getElementById('nav');
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+function pool(){let a=poems.filter(p=>scope==='all'||(scope==='weak'?stats(p).wrong>0&&!mastered(p):scope==='new'?stats(p).right+stats(p).wrong===0:p.key.length===Number(scope)));if(onlyWeak)a=a.filter(p=>stats(p).wrong>0&&!mastered(p));return a}
+function pick(){let a=pool();if(a.length>1)a=a.filter(p=>p.id!==last);if(!a.length)return null;let bag=[];for(const p of a){let s=stats(p),weight=mastered(p)?1:Math.min(12,4+s.wrong*2-s.streak);for(let i=0;i<weight;i++)bag.push(p)}return bag[Math.floor(Math.random()*bag.length)]}
+function newQ(){q=pick();selected=null;started=Date.now();if(!q)return;last=q.id;let similar=shuffle(poems.filter(p=>p.id!==q.id&&(p.key[0]===q.key[0]||p.lower[0]===q.lower[0])));let others=shuffle(poems.filter(p=>p.id!==q.id&&!similar.includes(p)));options=shuffle([q,...similar.concat(others).slice(0,3)])}
+function save(p,ok){let s=stats(p);data[p.id]={right:s.right+(ok?1:0),wrong:s.wrong+(ok?0:1),streak:ok?s.streak+1:0};try{localStorage.setItem('hyakushu-v1',JSON.stringify(data))}catch{}}
+const tabs=[['quiz','爆速クイズ'],['flash','暗記カード'],['list','100首一覧'],['review','苦手札']];
+function switchPage(p){page=p;onlyWeak=false;if(p==='quiz'&&!q)newQ();if(p==='flash'&&!flashP)flashP=pick();render()}
+function renderNav(){nav.innerHTML=tabs.map(([id,label])=>'<button class="'+(page===id?'active':'')+'" data-page="'+id+'">'+label+'</button>').join('');nav.querySelectorAll('button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page))}
+function statHtml(){let n=poems.filter(mastered).length,r=Object.values(data).reduce((x,s)=>x+s.right,0),w=Object.values(data).reduce((x,s)=>x+s.wrong,0);return '<div class="stats"><div class="stat"><label>習得した札</label><b>'+n+'</b><small> / 100首</small><div class="meter"><span style="width:'+n+'%"></span></div></div><div class="stat"><label>累計正答率</label><b>'+(r+w?Math.round(r/(r+w)*100):0)+'</b><small> %</small></div><div class="stat"><label>今回の回答数</label><b>'+session+'</b><small> 問</small></div></div>'}
+function scopeHTML(){return '<select id="scope" aria-label="出題範囲">'+[['all','全100首'],['1','1字決まり・7首'],['2','2字決まり・42首'],['3','3字決まり・37首'],['4','4字決まり'],['5','5字決まり'],['6','6字決まり'],['weak','苦手札'],['new','未学習']].map(([v,t])=>'<option value="'+v+'" '+(scope===v?'selected':'')+'>'+t+'</option>').join('')+'</select>'}
+function attachScope(){document.getElementById('scope').onchange=e=>{scope=e.target.value;onlyWeak=false;newQ();flashP=pick();flipped=false;render()}}
+const side=()=>'<aside class="panel side"><h2>最短で覚えるコツ</h2><div class="group"><strong>まずは「むすめふさほせ」</strong><p>最初の一音で札が決まる7首から始めよう。</p><div class="keys">'+[...'むすめふさほせ'].map(k=>'<span>'+k+'</span>').join('')+'</div><button class="secondary" id="startEasy">1字決まりを練習</button></div><div class="group"><strong>似た札をセットで覚える</strong><p>「わたのはらや」と「わたのはらこ」など、最後の一字の違いに注目。</p></div><div class="group"><strong>3回連続正解で習得</strong><p>苦手な札は出やすくなる。忘れた札は習得から外れて復習対象に戻る。</p></div></aside>';
+function intro(title,sub){return '<div class="intro"><div><h1>'+title+'</h1><p class="sub">'+sub+'</p></div></div>'}
+function renderQuiz(){main.innerHTML=intro('決まり字で、瞬間暗記。','上の句から下の句を選ぼう。間違えた札は繰り返し出題。')+statHtml()+'<div class="workspace"><section class="panel"><div class="settings">'+scopeHTML()+'<select id="promptMode" aria-label="表示モード"><option value="key">決まり字だけ</option><option value="full" '+(promptMode==='full'?'selected':'')+'>上の句全文</option></select></div>'+(q?'<div class="panel-title"><span>問題 '+(session+(selected===null?1:0))+'</span><span class="tag">'+q.key.length+'字決まり</span></div><div class="question"><small>'+ (promptMode==='key'?'決まり字':'上の句')+'</small><div class="verse '+(promptMode==='full'?'full':'')+'">'+(promptMode==='key'?q.key:q.upper)+'</div><small>'+(selected===null?'対応する下の句は？':q.author+' · 第'+q.id+'首')+'</small></div><div class="option-label">下の句を選択</div><div class="options">'+options.map((p,i)=>'<button class="option '+(selected!==null?(p.id===q.id?'correct':p.id===selected?'wrong':''):'')+'" data-id="'+p.id+'" '+(selected!==null?'disabled':'')+'><kbd>'+(i+1)+'</kbd><span>'+p.lower.replace(' ','\n')+'</span></button>').join('')+'</div><div class="feedback">'+(selected===null?'選択肢をクリック、または 1〜4 キーで回答':(selected===q.id?'<b>正解！</b>':'<b class="incorrect">もう一度覚えよう。</b>')+'　'+q.upper+'<br>'+q.lower)+'</div><div class="controls"><button class="plain" id="skip">スキップ</button><button class="primary" id="next" '+(selected===null?'disabled':'')+'>次の問題</button></div>':'<div class="empty">この範囲には出題できる札がありません。別の範囲を選択してください。</div>')+'</section>'+side()+'</div>';attachScope();document.getElementById('promptMode').onchange=e=>{promptMode=e.target.value;render()};document.getElementById('startEasy').onclick=()=>{scope='1';onlyWeak=false;newQ();render()};if(q){main.querySelectorAll('.option').forEach(b=>b.onclick=()=>answer(Number(b.dataset.id)));document.getElementById('next').onclick=()=>{newQ();render()};document.getElementById('skip').onclick=()=>{if(selected===null){save(q,false);session++}newQ();render()}}}
+function answer(id){if(!q||selected!==null)return;selected=id;session++;if(id===q.id)hit++;save(q,id===q.id);render()}
+function renderFlash(){main.innerHTML=intro('暗記カード','決まり字を見て、下の句を思い出してから答えを確認。')+statHtml()+'<div class="workspace"><section class="panel flash"><div class="settings">'+scopeHTML()+'</div>'+(flashP?'<div class="question"><small>決まり字</small><div class="verse">'+flashP.key+'</div><small>'+flashP.key.length+'字決まり</small></div><div class="answer">'+(flipped?flashP.lower+'<br><span style="font:14px sans-serif;color:var(--muted)">'+flashP.upper+' · '+flashP.author+'</span>':'下の句を思い出してみよう。')+'</div><div class="flash-buttons">'+(flipped?'<button class="secondary" id="hard">まだ覚えてない</button><button class="primary" id="easy">覚えていた</button>':'<button class="primary" id="flip">答えを見る</button>')+'</div>':'<div class="empty">出題できる札がありません。</div>')+'</section>'+side()+'</div>';attachScope();document.getElementById('startEasy').onclick=()=>{scope='1';flashP=pick();flipped=false;render()};if(flashP){if(!flipped)document.getElementById('flip').onclick=()=>{flipped=true;render()};else for(const [id,ok] of [['hard',false],['easy',true]])document.getElementById(id).onclick=()=>{save(flashP,ok);session++;if(ok)hit++;last=flashP.id;flashP=pick();flipped=false;render()}}}
+function card(p){return '<article class="poem" tabindex="0" role="button" data-id="'+p.id+'"><div class="poem-top"><span>第'+p.id+'首 · '+p.author+'</span><span>'+(mastered(p)?'習得済':p.key.length+'字')+'</span></div><div class="key">'+p.key+'</div><p>'+p.upper+'</p><p class="lower">'+p.lower+'</p></article>'}
+function listResults(){let a=poems.filter(p=>(filter==='all'||(filter==='mastered'?mastered(p):p.key.length===Number(filter)))&&[p.upper,p.lower,p.key,p.author,String(p.id)].some(x=>normalize(x).includes(normalize(search))));document.getElementById('results').innerHTML=a.length?a.map(card).join(''):'<p class="empty">該当する札がありません。</p>';document.getElementById('count').textContent=a.length+'首';document.querySelectorAll('.poem').forEach(b=>{const open=()=>{flashP=poems[Number(b.dataset.id)-1];flipped=false;page='flash';render()};b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
+function renderList(){main.innerHTML=intro('100首一覧','決まり字・上の句・下の句・歌人名で探せます。')+'<div class="filters"><input id="search" placeholder="歌・決まり字・作者を検索" aria-label="検索"><select id="filter" aria-label="絞り込み">'+[['all','全100首'],['1','1字決まり'],['2','2字決まり'],['3','3字決まり'],['4','4字決まり'],['5','5字決まり'],['6','6字決まり'],['mastered','習得済み']].map(([v,t])=>'<option value="'+v+'" '+(filter===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div><p id="count" class="sub" style="margin-bottom:10px"></p><div class="list" id="results"></div>';let input=document.getElementById('search');input.value=search;input.oninput=e=>{search=e.target.value;listResults()};document.getElementById('filter').onchange=e=>{filter=e.target.value;listResults()};listResults()}
+function renderReview(){let a=poems.filter(p=>stats(p).wrong>0&&!mastered(p)).sort((a,b)=>stats(b).wrong-stats(a).wrong);main.innerHTML=intro('苦手札復習','間違えた札を集中して覚え直す。')+statHtml()+'<section class="panel"><div class="intro"><h2 style="margin:0">復習対象 '+a.length+'首</h2><button id="practice" class="primary" '+(!a.length?'disabled':'')+'>苦手札だけ練習</button></div>'+(a.length?a.map(p=>'<div class="review-row"><div><div class="key">'+p.key+'</div><p class="sub">'+p.lower+'</p></div><span class="tag">誤答 '+stats(p).wrong+'回 · 連続 '+stats(p).streak+'/3</span></div>').join(''):'<div class="empty">まだ苦手札はありません。クイズで腕試ししましょう。</div>')+'</section>';document.getElementById('practice').onclick=()=>{page='quiz';scope='weak';newQ();render()}}
+function render(){renderNav();({quiz:renderQuiz,flash:renderFlash,list:renderList,review:renderReview}[page])()}
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName))return;if(page==='quiz'&&q){if(e.key>='1'&&e.key<='4'&&selected===null)answer(options[Number(e.key)-1].id);else if((e.key==='Enter'||e.key===' ')&&selected!==null){e.preventDefault();newQ();render()}}});
+newQ();render();
+
+</script></body></html>
