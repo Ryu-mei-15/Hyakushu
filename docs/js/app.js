@@ -58,6 +58,36 @@ const promptHTML = (poem, prompt, footer) => `
 const choose = (id, label, options, current) => `<label>${label}
   <select id="${id}">${options.map(([value, title]) =>
     `<option value="${value}" ${value === current ? 'selected' : ''}>${title}</option>`).join('')}</select></label>`;
+const detailButton = p => `<button class="plain" type="button" data-detail="${p.id}">歌の詳細</button>`;
+const detail = document.createElement('dialog');
+detail.className = 'poem-detail';
+detail.setAttribute('aria-labelledby', 'detail-title');
+document.body.append(detail);
+function openDetail(poem, source) {
+  detail.innerHTML = `<h2 id="detail-title">第${poem.id}首 · ${poem.author}</h2>
+    <p class="tag">${poem.key} · ${poem.keyLength}字決まり</p>
+    ${poem.keyReading ? `<p class="sub">競技での読み ${poem.keyReading}</p>` : ''}
+    <div class="detail-verse"><p>${poem.upper}</p><p>${poem.lower}</p></div>
+    <h3>現代語訳</h3><p>${poem.meaning}</p>
+    <h3>暗記のヒント</h3><p>${poem.mnemonic}</p>
+    <form method="dialog" class="controls">
+      <button class="primary" autofocus>閉じる</button>
+      ${source ? '<button type="button" class="secondary" id="detail-flash">暗記カードで練習</button>' : ''}
+    </form>`;
+  if (source) byId('detail-flash').onclick = () => {
+    detail.close();
+    flashP = poem;
+    flipped = false;
+    page = 'flash';
+    render();
+    byId('flip').focus();
+  };
+  detail.showModal();
+}
+main.addEventListener('click', event => {
+  const button = event.target.closest('[data-detail]');
+  if (button) openDetail(poems[Number(button.dataset.detail) - 1]);
+});
 const seconds = time => time === null ? '—' : `${(time / 1000).toFixed(2)}秒`;
 function startQuiz() {
   const candidates = focusIds ? poems.filter(p => focusIds.includes(p.id)) : pool(scope);
@@ -116,7 +146,7 @@ function questionHTML() {
   const heading = `${answers.length + Number(!answer)} / ${total}問`;
   const feedback = answer ? `<b class="${answer.outcome === 'right' ? '' : 'incorrect'}">${{
     right: '正解！', wrong: '不正解', skip: 'スキップ'
-  }[answer.outcome]}</b>　${poem.upper}<br>${poem.lower}` : '選択肢をクリック、または 1〜4 キーで回答';
+  }[answer.outcome]}</b>　${poem.upper}<br>${poem.lower}${detailButton(poem)}` : '選択肢をクリック、または 1〜4 キーで回答';
   return `<div class="panel-title"><span>${heading}</span><span class="tag">${poem.keyLength}字決まり</span></div>
     ${promptHTML(poem, settings.prompt, answer ? `${poem.author} · 第${poem.id}首` : '対応する下の句は？')}
     <div class="option-label">下の句を選択</div><div class="options">${options.map((p,i) => {
@@ -168,7 +198,7 @@ function renderResult() {
     </dl>
     ${summary.missed.length ? `<h2>誤答・スキップした札</h2>${summary.missed.map(id => {
       const p = poems[id - 1];
-      return `<div class="review-row"><div><span class="key">${p.key}</span><p>${p.lower}</p></div></div>`;
+      return `<div class="review-row"><div><span class="key">${p.key}</span><p>${p.lower}</p><p class="sub">${p.meaning}</p></div>${detailButton(p)}</div>`;
     }).join('')}` : ''}
     <div class="controls result-actions">
       <button class="primary" id="retry" ${summary.missed.length ? '' : 'disabled'}>間違えた札だけ復習</button>
@@ -192,9 +222,9 @@ function renderResult() {
   };
   byId('home').onclick = () => { page = 'quiz'; focusIds = null; render(); byId('scope').focus(); };
 }
-function renderFlash(){main.innerHTML=intro('暗記カード','決まり字を見て、下の句を思い出してから答えを確認。')+statHtml()+'<div class="workspace"><section class="panel flash"><div class="settings">'+scopeHTML(flashScope)+'</div>'+(flashP?'<div class="question"><small>決まり字</small><div class="verse">'+flashP.key+'</div><small>'+flashP.key.length+'字決まり</small></div><div class="answer">'+(flipped?flashP.lower+'<br><span style="font:14px sans-serif;color:var(--muted)">'+flashP.upper+' · '+flashP.author+'</span>':'下の句を思い出してみよう。')+'</div><div class="flash-buttons">'+(flipped?'<button class="secondary" id="hard">まだ覚えてない</button><button class="primary" id="easy">覚えていた</button>':'<button class="primary" id="flip">答えを見る</button>')+'</div>':'<div class="empty">出題できる札がありません。</div>')+'</section>'+side()+'</div>';byId('scope').onchange=e=>{flashScope=e.target.value;flashP=pickFlash();flipped=false;renderFlash();byId('scope').focus()};byId('startEasy').onclick=()=>{flashScope='1';flashP=pickFlash();flipped=false;renderFlash()};if(flashP){if(!flipped)document.getElementById('flip').onclick=()=>{flipped=true;render()};else for(const [id,ok] of [['hard',false],['easy',true]])document.getElementById(id).onclick=()=>{save(flashP,ok?'right':'wrong');flashCount++;flashP=pickFlash(flashP);flipped=false;render()}}}
+function renderFlash(){main.innerHTML=intro('暗記カード','決まり字を見て、下の句を思い出してから答えを確認。')+statHtml()+'<div class="workspace"><section class="panel flash"><div class="settings">'+scopeHTML(flashScope)+'</div>'+(flashP?'<div class="question"><small>決まり字</small><div class="verse">'+flashP.key+'</div><small>'+flashP.key.length+'字決まり</small></div><div class="answer">'+(flipped?flashP.lower+'<br><span style="font:14px sans-serif;color:var(--muted)">'+flashP.upper+' · '+flashP.author+'</span>'+detailButton(flashP):'下の句を思い出してみよう。')+'</div><div class="flash-buttons">'+(flipped?'<button class="secondary" id="hard">まだ覚えてない</button><button class="primary" id="easy">覚えていた</button>':'<button class="primary" id="flip">答えを見る</button>')+'</div>':'<div class="empty">出題できる札がありません。</div>')+'</section>'+side()+'</div>';byId('scope').onchange=e=>{flashScope=e.target.value;flashP=pickFlash();flipped=false;renderFlash();byId('scope').focus()};byId('startEasy').onclick=()=>{flashScope='1';flashP=pickFlash();flipped=false;renderFlash()};if(flashP){if(!flipped)document.getElementById('flip').onclick=()=>{flipped=true;render()};else for(const [id,ok] of [['hard',false],['easy',true]])document.getElementById(id).onclick=()=>{save(flashP,ok?'right':'wrong');flashCount++;flashP=pickFlash(flashP);flipped=false;render()}}}
 function card(p){return '<article class="poem" tabindex="0" role="button" data-id="'+p.id+'"><div class="poem-top"><span>第'+p.id+'首 · '+p.author+'</span><span>'+(mastered(p)?'習得済':p.key.length+'字')+'</span></div><div class="key">'+p.key+'</div><p>'+p.upper+'</p><p class="lower">'+p.lower+'</p></article>'}
-function listResults(){let a=poems.filter(p=>(filter==='all'||(filter==='mastered'?mastered(p):p.key.length===Number(filter)))&&[p.upper,p.lower,p.key,p.author,String(p.id)].some(x=>normalize(x).includes(normalize(search))));document.getElementById('results').innerHTML=a.length?a.map(card).join(''):'<p class="empty">該当する札がありません。</p>';document.getElementById('count').textContent=a.length+'首';document.querySelectorAll('.poem').forEach(b=>{const open=()=>{flashP=poems[Number(b.dataset.id)-1];flipped=false;page='flash';render()};b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
+function listResults(){let a=poems.filter(p=>(filter==='all'||(filter==='mastered'?mastered(p):p.key.length===Number(filter)))&&[p.upper,p.lower,p.key,p.keyReading??p.key,p.author,String(p.id)].some(x=>normalize(x).includes(normalize(search))));document.getElementById('results').innerHTML=a.length?a.map(card).join(''):'<p class="empty">該当する札がありません。</p>';document.getElementById('count').textContent=a.length+'首';document.querySelectorAll('.poem').forEach(b=>{const open=()=>openDetail(poems[Number(b.dataset.id)-1], true);b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 function renderList(){main.innerHTML=intro('100首一覧','決まり字・上の句・下の句・歌人名で探せます。')+'<div class="filters"><input id="search" placeholder="歌・決まり字・作者を検索" aria-label="検索"><select id="filter" aria-label="絞り込み">'+[['all','全100首'],['1','1字決まり'],['2','2字決まり'],['3','3字決まり'],['4','4字決まり'],['5','5字決まり'],['6','6字決まり'],['mastered','習得済み']].map(([v,t])=>'<option value="'+v+'" '+(filter===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div><p id="count" class="sub" style="margin-bottom:10px"></p><div class="list" id="results"></div>';let input=document.getElementById('search');input.value=search;input.oninput=e=>{search=e.target.value;listResults()};document.getElementById('filter').onchange=e=>{filter=e.target.value;listResults()};listResults()}
 function renderReview(){let a=poems.filter(isWeak).sort((a,b)=>stats(b).wrong-stats(a).wrong);main.innerHTML=intro('苦手札復習','間違えた札を集中して覚え直す。')+statHtml()+'<section class="panel"><div class="intro"><h2 style="margin:0">復習対象 '+a.length+'首</h2><button id="practice" class="primary" '+(!a.length?'disabled':'')+'>苦手札だけ練習</button></div>'+(a.length?a.map(p=>'<div class="review-row"><div><div class="key">'+p.key+'</div><p class="sub">'+p.lower+'</p></div><span class="tag">誤答 '+stats(p).wrong+'回 · 連続 '+stats(p).streak+'/3</span></div>').join(''):'<div class="empty">まだ苦手札はありません。クイズで腕試ししましょう。</div>')+'</section>';document.getElementById('practice').onclick=()=>{page='quiz';scope='weak';focusIds=null;startQuiz()}}
 function render() {
@@ -207,7 +237,7 @@ document.addEventListener('keydown', event => {
     if (page === 'quiz' && quiz) event.preventDefault();
     return;
   }
-  if (page !== 'quiz' || !quiz || event.defaultPrevented || event.isComposing ||
+  if (detail.open || page !== 'quiz' || !quiz || event.defaultPrevented || event.isComposing ||
       event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input,select,textarea,[contenteditable]')) return;
   if (/^[1-4]$/.test(event.key) && !quiz.answer) answer(quiz.options[Number(event.key) - 1].id);
   else if ((event.key === 'Enter' || event.key === ' ') && quiz.answer && !event.target.closest?.('button,a')) {

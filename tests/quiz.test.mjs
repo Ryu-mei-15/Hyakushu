@@ -45,3 +45,11 @@ test('small scope truncates normally and can explicitly repeat', () => {
   assert.equal(drill.next(), true);
   assert.equal(drill.poem.id, one[0].id);
 });
+
+test('every poem has a meaning and a hint', () => {
+  for (const poem of poems) {
+    assert.ok(poem.meaning.trim().length > 10, `poem ${poem.id}`);
+    assert.ok(poem.mnemonic.trim().length > 10, `poem ${poem.id}`);
+    if (poem.keyReading) assert.equal(poem.keyReading.length, poem.keyLength);
+  }
+});
