@@ -21,14 +21,25 @@ node --test tests/*.test.mjs
 - **100首一覧**　決まり字、上下の句、歌人名などで検索できます。札を開くと現代語訳と暗記のヒントを表示します。
 - **苦手札**　誤答・スキップした札を確認し、集中練習できます。
 
+- **実戦かるた**　10・25・50枚から選びます。「開始前に札を見る」を選ぶと、出題前に配置を確認できます。取得した札の位置は空いたままになり、お手つきの後も正しい札を探せます。
+- **学習記録**　クイズ、かるた、暗記カードの履歴を表示します。習得はクイズでの3回連続正解で判定します。学習優先では未学習や最近の誤答・スキップ、連続正解数、正解時の速度、前回の学習からの日数を考慮します。
+
+## 保存と移行
+
+同じオリジンで初版を使っていた場合、`hyakushu-v1` の累計と連続正解数を `hyakushu-v2` に引き継ぎます。ダウンロードしたHTMLや別のURLからGitHub Pagesへ移る場合は、それぞれの保存領域に記録が残ります。各練習は個別のキーに保存し、ページを閉じた時点で進行中だった練習は「未完了」として履歴に表示します。
+
 ## 歌データと出典
 
 `docs/data/poems.json` は初版の歌番号と対応を維持しています。初版は `reference/hyakushu-original.html` に保存しています。
 
-- 100首のかな本文をWikisourceの本文と照合し、表記差を「文化ネット」の読み札・取り札と比較しました。第89首の「よはり」、第92首の「かはく」は歴史的仮名遣いに修正しました。第33・44・70・74首は表記や読みの異同があるため、初版と同じ表記を採用しています。第23首は繰り返し記号を使わず表記しています。[Wikisource「小倉百人一首」](https://ja.wikisource.org/wiki/小倉百人一首) · [文化ネット「歌一覧」](https://www.bunkanet.jp/manabi/hyakunin-isshu-karuta/element/)
+- 100首のかな本文をWikisourceの本文と照合し、表記差を「文化ネット」の読み札・取り札と比較しました。第89首の「よはり」、第92首の「かはく」は歴史的仮名遣いに修正しました。第33・44・70・74首は表記や読みの異同があるため、初版と同じ表記を採用しています。第23首は繰り返し記号を使わず表記しています。第74首の「やまおろしよ」は和歌集データベースにも見られます。[Wikisource「小倉百人一首」](https://ja.wikisource.org/wiki/小倉百人一首) · [文化ネット「歌一覧」](https://www.bunkanet.jp/manabi/hyakunin-isshu-karuta/element/) · [和歌集データベース 第74首](https://www.waka-chokusen.org/hyaku/shousai.php?num=74)
 - 全首の決まり字を歌番号順に見比べ、字数の内訳（7・42・37・6・2・6首）を確認しました。画面では初版のかな表記を使い、競技での読みと表記が異なる場合は詳細に併記します。いずれも100首が残っている場合の決まり字です。[全日本かるた協会「はじめての競技かるた」](https://www.karuta.or.jp/karuta/first-time/) · [日本台湾交流協会「決まり字一覧表」](https://www.koryu.or.jp/Portals/0/resources/taipei/ez3_contents_nsf/15/39F332E2314D35BE49257F450016EAB2/%24FILE/20153nihongokenshuresume2.pdf#page=2)
 - 現代語訳と暗記ヒントは、語の掛かり方や情景を手がかりに、本アプリ向けの短い言い換えとして作成しました。解釈が分かれる歌には練習用の一つの読みを示しています。
 
 ## GitHub Pages
 
-公開ファイルは `docs/` にあり、入口は `index.html` です。公開する際は、[対象リポジトリ](https://github.com/Ryu-mei-15/Hyakushu) へ `main` をプッシュし、Settings → Pages の Source を **Deploy from a branch**、配信元を **main /docs** に設定します。公開URLは設定後に Pages 画面で確認できます。[GitHub Pages公式手順](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+公開ファイルは `docs/` にあり、入口は `index.html` です。公開する際は、対象リポジトリへ `main` を反映し、Settings → Pages の Source を **Deploy from a branch**、配信元を **main /docs** に設定します。公開URLは設定後に Pages 画面で確認できます。[対象リポジトリ](https://github.com/Ryu-mei-15/Hyakushu) · [GitHub Pages公式手順](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+## 検証範囲
+
+Nodeの標準テストで100首の構造、セット集計、10・25・50枚の実戦、記録の移行と保存失敗への対応を検証できます。開発時はChromeでも、サブパス配信、390pxと1280pxでの盤面、クイズのキー操作、歌詳細、履歴の再読込を確認しました。音声読み上げ、空札、PWA、タイムアタックは今後の範囲です。

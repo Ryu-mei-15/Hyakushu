@@ -1,54 +1,93 @@
 import { poems } from './poems.js';
 import { draw, Quiz, summarize } from './quiz.js';
 import { Karuta } from './karuta.js';
+import { mastered as isMastered, priority, LEARNING } from './learning.js';
+import { StudyStorage } from './storage.js';
+
 const normalize=s=>s.replaceAll(" ","").replaceAll("を","お").replaceAll("ゐ","い").replaceAll("ゑ","え").replaceAll("ぢ","じ").replaceAll("づ","ず");
-let data={};try{data=JSON.parse(localStorage.getItem('hyakushu-v1')||'{}')||{}}catch{}
-const stats=p=>data[p.id]||{right:0,wrong:0,streak:0};
-const mastered=p=>stats(p).streak>=3;
+let storage;
+try { storage = window.localStorage; } catch {}
+const study = new StudyStorage(storage);
+const stats = poem => study.records[poem.id];
+const mastered = poem => isMastered(stats(poem));
 let page = 'quiz', scope = 'all', flashScope = 'all', flipped = false, flashP = null;
 let search = '', filter = 'all', flashCount = 0;
 let settings = {count: 10, prompt: 'key', order: 'priority', repeat: false};
 let quiz = null, result = null, focusIds = null;
 let karuta = null, karutaResult = null;
+let quizLog = null, karutaLog = null, flashLog = null;
 const karutaSettings = {count:10, prompt:'full', preview:false};
 const main = document.getElementById('main'), nav = document.getElementById('nav');
-const isWeak = p => !mastered(p) && (stats(p).wrong > 0 || stats(p).skip > 0);
+const isWeak = p => !mastered(p) && (stats(p).wrong > 0 || stats(p).skip > 0 || stats(p).touches > 0);
 function pool(range) {
   return poems.filter(p => range === 'all' || (range === 'weak' ? isWeak(p) :
-    range === 'new' ? !(stats(p).right || stats(p).wrong || stats(p).skip) : p.keyLength === Number(range)));
+    range === 'new' ? !(stats(p).lastStudied || stats(p).right || stats(p).wrong || stats(p).skip) : p.keyLength === Number(range)));
 }
-function weight(p) {
-  const record = stats(p);
-  return mastered(p) ? 1 : Math.max(1, Math.min(12, 4 + record.wrong * 2 + (record.skip || 0) - record.streak));
-}
+const weight = p => priority(stats(p));
 function pickFlash(previous) {
   const candidates = pool(flashScope);
   return draw(candidates.length > 1 ? candidates.filter(p => p !== previous) : candidates, weight);
 }
-function save(p, outcome) {
-  const record = stats(p);
-  data[p.id] = {
-    right: record.right + Number(outcome === 'right'),
-    wrong: record.wrong + Number(outcome === 'wrong'),
-    skip: (record.skip || 0) + Number(outcome === 'skip'),
-    streak: outcome === 'right' ? record.streak + 1 : 0
-  };
-  try { localStorage.setItem('hyakushu-v1', JSON.stringify(data)); } catch {}
-}
-const tabs = [['quiz','爆速クイズ'],['flash','暗記カード'],['karuta','実戦かるた'],['list','100首一覧'],['review','苦手札']];
+const tabs = [['quiz','爆速クイズ'],['flash','暗記カード'],['karuta','実戦かるた'],
+  ['list','100首一覧'],['review','苦手札'],['history','学習記録']];
 function switchPage(destination) {
   if (destination === page) return;
   if (quiz || karuta) {
-    if (!confirm('練習を途中で終了しますか？ 確定した回答は保存されます。')) return;
-    if (quiz) finishQuiz(true, false);
+    const completed = quizLog?.status === 'complete';
+    if (!completed && !confirm('練習を途中で終了しますか？ 確定した回答は保存されます。')) return;
+    if (quiz) finishQuiz(!completed, false);
     else finishKaruta(true, false);
   }
+  if (flashLog) {
+    study.close(flashLog, 'complete');
+    flashLog = null;
+  }
   page = destination;
-  if (page === 'flash' && !flashP) flashP = pickFlash();
+  if (page === 'flash') {
+    if (!flashP) flashP = pickFlash();
+    flashCount = 0;
+  }
   render();
 }
-function renderNav(){nav.innerHTML=tabs.map(([id,label])=>'<button class="'+((page===id||(id==='quiz'&&page==='result')||(id==='karuta'&&page==='karutaResult'))?'active':'')+'" data-page="'+id+'">'+label+'</button>').join('');nav.querySelectorAll('button').forEach(b=>b.onclick=()=>switchPage(b.dataset.page))}
-function statHtml(){let n=poems.filter(mastered).length,r=Object.values(data).reduce((x,s)=>x+s.right,0),w=Object.values(data).reduce((x,s)=>x+s.wrong,0);return '<div class="stats"><div class="stat"><label>習得した札</label><b>'+n+'</b><small> / 100首</small><div class="meter"><span style="width:'+n+'%"></span></div></div><div class="stat"><label>累計正答率</label><b>'+(r+w?Math.round(r/(r+w)*100):0)+'</b><small> %</small></div><div class="stat"><label>今回の回答数</label><b>'+(page==='flash'?flashCount:quiz?.answers.length ?? 0)+'</b><small> 問</small></div></div>'}
+nav.innerHTML = tabs.map(([id,label]) => `<button type="button" data-page="${id}">${label}</button>`).join('');
+nav.onclick = event => {
+  const button = event.target.closest('[data-page]');
+  if (button) switchPage(button.dataset.page);
+};
+function renderNav() {
+  const activePage = {result:'quiz', karutaResult:'karuta'}[page] ?? page;
+  for (const button of nav.querySelectorAll('button')) {
+    const active = button.dataset.page === activePage;
+    button.classList.toggle('active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+}
+const notice = document.getElementById('storage-notice');
+function updateStorageNotice() {
+  notice.textContent = [
+    study.failed ? 'この端末に保存できていません。' : '',
+    study.corrupt ? '読み込めない学習記録があります。確認できる記録を表示しています。' : ''
+  ].filter(Boolean).join(' ');
+  notice.hidden = !notice.textContent;
+}
+window.addEventListener('storage', event => {
+  if (event.storageArea !== storage) return;
+  study.synchronize(event.key, event.newValue);
+  updateStorageNotice();
+  if (page === 'history') renderHistory();
+});
+function statHtml() {
+  const n = poems.filter(mastered).length;
+  const right = poems.reduce((sum,p) => sum + stats(p).right, 0);
+  const wrong = poems.reduce((sum,p) => sum + stats(p).wrong + stats(p).skip, 0);
+  const rate = right + wrong ? Math.round(right / (right + wrong) * 100) : '—';
+  const recorded = page === 'flash' ? flashCount : quiz?.answers.length ?? 0;
+  return `<div class="stats">
+    <div class="stat"><span class="stat-label">習得した札</span><b>${n}</b><small> / 100首</small><div class="meter"><span style="width:${n}%"></span></div></div>
+    <div class="stat"><span class="stat-label">累計正答率</span><b>${rate}</b>${rate === '—' ? '' : '<small> %</small>'}</div>
+    <div class="stat"><span class="stat-label">今回の回答数</span><b>${recorded}</b><small> 問</small></div></div>`;
+}
 function scopeHTML(value = scope){return '<select id="scope" aria-label="出題範囲">'+[['all','全100首'],['1','1字決まり・7首'],['2','2字決まり・42首'],['3','3字決まり・37首'],['4','4字決まり'],['5','5字決まり'],['6','6字決まり'],['weak','苦手札'],['new','未学習']].map(([v,t])=>'<option value="'+v+'" '+(value===v?'selected':'')+'>'+t+'</option>').join('')+'</select>'}
 const side=()=>'<aside class="panel side"><h2>最短で覚えるコツ</h2><div class="group"><strong>まずは「むすめふさほせ」</strong><p>最初の一音で札が決まる7首から始めよう。</p><div class="keys">'+[...'むすめふさほせ'].map(k=>'<span>'+k+'</span>').join('')+'</div><button class="secondary" id="startEasy">1字決まりを練習</button></div><div class="group"><strong>似た札をセットで覚える</strong><p>「わたのはらや」と「わたのはらこ」など、最後の一字の違いに注目。</p></div><div class="group"><strong>3回連続正解で習得</strong><p>苦手な札は出やすくなる。忘れた札は習得から外れて復習対象に戻る。</p></div></aside>';
 function intro(title,sub){return '<div class="intro"><div><h1>'+title+'</h1><p class="sub">'+sub+'</p></div></div>'}
@@ -93,10 +132,17 @@ main.addEventListener('click', event => {
   if (button) openDetail(poems[Number(button.dataset.detail) - 1]);
 });
 const seconds = time => time === null ? '—' : `${(time / 1000).toFixed(2)}秒`;
+function quickRecallHTML(answers) {
+  const timed = answers.filter(answer => answer.outcome === 'right' && Number.isFinite(answer.elapsedMs));
+  const fast = timed.filter(answer => answer.elapsedMs < LEARNING.slowMs).length;
+  return `<div><dt>${LEARNING.slowMs / 1000}秒未満の正解 / 計時した正解</dt>
+    <dd>${timed.length ? `${fast} / ${timed.length}` : '—'}</dd></div>`;
+}
 function startQuiz() {
   const candidates = focusIds ? poems.filter(p => focusIds.includes(p.id)) : pool(scope);
   if (!candidates.length) return;
   quiz = new Quiz(candidates, poems, {...settings, scope, focusIds}, weight);
+  quizLog = study.begin('quiz', {...quiz.settings, total:quiz.total}, quiz.startedAt);
   page = 'quiz';
   render();
   byId('question').focus({preventScroll:true});
@@ -105,8 +151,11 @@ function renderQuiz() {
   main.innerHTML = intro('決まり字で、瞬間暗記。','上の句から下の句を選ぼう。')
     + statHtml() + `<div class="workspace"><section class="panel">${quiz ? questionHTML() : quizSetup()}</section>${side()}</div>`;
   byId('startEasy').onclick = () => {
-    if (quiz && !confirm('練習を途中で終了しますか？ 確定した回答は保存されます。')) return;
-    if (quiz) finishQuiz(true, false);
+    if (quiz) {
+      const completed = quizLog.status === 'complete';
+      if (!completed && !confirm('練習を途中で終了しますか？ 確定した回答は保存されます。')) return;
+      finishQuiz(!completed, false);
+    }
     page = 'quiz';
     scope = '1';
     focusIds = null;
@@ -159,7 +208,7 @@ function questionHTML() {
         <span>${p.lower.replace(' ', '\n')}${state === 'correct' ? '<small>正解札</small>' : ''}</span></button>`;
     }).join('')}</div>
     <div class="feedback" role="status">${feedback}</div>
-    <div class="controls"><button class="plain" id="stop">途中で終了</button><button class="plain" id="skip" ${answer ? 'disabled' : ''}>スキップ</button>
+    <div class="controls"><button class="plain" id="stop" ${answers.length >= total ? 'disabled' : ''}>途中で終了</button><button class="plain" id="skip" ${answer ? 'disabled' : ''}>スキップ</button>
       <button class="primary" id="next" ${answer ? '' : 'disabled'}>${answers.length >= total ? '結果を見る' : '次の問題'}</button></div>`;
 }
 function answer(id) {
@@ -168,7 +217,9 @@ function answer(id) {
   const item = quiz.record(id, performance.now() - quiz.shownAt);
   if (!item) return;
   const known = mastered(poem);
-  save(poem, item.outcome);
+  const complete = quiz.answers.length === quiz.total;
+  study.record(quizLog, item, complete ? Date.now() : null);
+  updateStorageNotice();
   item.mastered = !known && mastered(poem);
   renderQuiz();
   byId('next').focus({preventScroll:true});
@@ -180,8 +231,11 @@ function nextQuestion() {
   byId('question').focus({preventScroll:true});
 }
 function finishQuiz(interrupted, show = true) {
-  result = {answers: quiz.answers, settings: quiz.settings, interrupted, elapsed: Date.now() - quiz.startedAt};
+  study.close(quizLog, interrupted ? 'interrupted' : 'complete');
+  result = {answers:quiz.answers, settings:quiz.settings, interrupted, elapsed:quizLog.elapsedMs};
   quiz = null;
+  quizLog = null;
+  updateStorageNotice();
   page = 'result';
   if (show) {
     render();
@@ -197,6 +251,7 @@ function renderResult() {
       <div><dt>正答率</dt><dd>${summary.accuracy === null ? '—' : summary.accuracy + '%'}</dd></div>
       <div><dt>正解時の平均</dt><dd>${seconds(summary.average)}</dd></div>
       <div><dt>正解時の中央値</dt><dd>${seconds(summary.median)}</dd></div>
+      ${quickRecallHTML(result.answers)}
       <div><dt>合計練習時間</dt><dd>${seconds(result.elapsed)}</dd></div>
       <div><dt>新たに習得</dt><dd>${summary.mastered}首</dd></div>
     </dl>
@@ -228,10 +283,14 @@ function renderResult() {
 }
 function startKaruta() {
   karuta = new Karuta(poems, karutaSettings);
-  if (!karutaSettings.preview) karuta.start();
+  if (!karutaSettings.preview) beginKaruta();
   page = 'karuta';
   render();
   main.querySelector('h1').focus();
+}
+function beginKaruta() {
+  karuta.start();
+  karutaLog = study.begin('karuta', karuta.settings, karuta.startedAt);
 }
 function renderKaruta() {
   main.innerHTML = intro('実戦かるた', '場に並んだ取り札から、上の句に合う一枚を取ろう。');
@@ -270,7 +329,7 @@ function renderKaruta() {
     byId('karuta-progress').textContent = `${karuta.board.length}枚`;
     byId('karuta-message').innerHTML = '<button class="secondary" id="karuta-ready">出題を始める</button>';
     byId('karuta-ready').onclick = () => {
-      karuta.start();
+      beginKaruta();
       board.querySelectorAll('button').forEach(button => { button.disabled = false; });
       showKarutaPrompt();
       board.querySelector('button').focus({preventScroll:true});
@@ -288,6 +347,9 @@ function selectKaruta(button) {
   if (!karuta) return;
   const answer = karuta.select(Number(button.dataset.card), performance.now() - karuta.shownAt);
   if (!answer) return;
+  const {outcome, poemId, choiceId, elapsedMs} = answer;
+  study.record(karutaLog, {outcome, poemId, choiceId, elapsedMs}, !karuta.poem ? Date.now() : null);
+  updateStorageNotice();
   if (answer.outcome === 'touch') {
     byId('karuta-message').textContent = `お手つき ${karuta.touches.length}回 · 正しい札を探してください。`;
     return;
@@ -305,14 +367,17 @@ function selectKaruta(button) {
   if (hadFocus) nextButton.focus({preventScroll:true});
 }
 function finishKaruta(interrupted, show = true) {
+  study.close(karutaLog, interrupted ? 'interrupted' : 'complete');
   karutaResult = {
     answers:karuta.answers,
     pending:karuta.touches.length ? {poemId:karuta.poem.id, touches:karuta.touches} : null,
     count:karuta.board.length,
-    elapsed:karuta.startedAt === null ? 0 : Date.now() - karuta.startedAt,
+    elapsed:karutaLog?.elapsedMs ?? 0,
     interrupted
   };
   karuta = null;
+  karutaLog = null;
+  updateStorageNotice();
   page = 'karutaResult';
   if (show) {
     render();
@@ -330,6 +395,7 @@ function renderKarutaResult() {
       <div><dt>お手つき</dt><dd>${touches}回</dd></div>
       <div><dt>正解時の平均</dt><dd>${seconds(summary.average)}</dd></div>
       <div><dt>正解時の中央値</dt><dd>${seconds(summary.median)}</dd></div>
+      ${quickRecallHTML(answers)}
       <div><dt>合計練習時間</dt><dd>${seconds(elapsed)}</dd></div>
       </dl>
     ${missed.length ? `<h2>お手つきがあった問題</h2>${missed.map(item => {
@@ -344,19 +410,97 @@ function renderKarutaResult() {
   byId('karuta-again').onclick = startKaruta;
   byId('karuta-back').onclick = () => { page = 'karuta'; render(); byId('cards').focus(); };
 }
-function renderFlash(){main.innerHTML=intro('暗記カード','決まり字を見て、下の句を思い出してから答えを確認。')+statHtml()+'<div class="workspace"><section class="panel flash"><div class="settings">'+scopeHTML(flashScope)+'</div>'+(flashP?'<div class="question"><small>決まり字</small><div class="verse">'+flashP.key+'</div><small>'+flashP.key.length+'字決まり</small></div><div class="answer">'+(flipped?flashP.lower+'<br><span style="font:14px sans-serif;color:var(--muted)">'+flashP.upper+' · '+flashP.author+'</span>'+detailButton(flashP):'下の句を思い出してみよう。')+'</div><div class="flash-buttons">'+(flipped?'<button class="secondary" id="hard">まだ覚えてない</button><button class="primary" id="easy">覚えていた</button>':'<button class="primary" id="flip">答えを見る</button>')+'</div>':'<div class="empty">出題できる札がありません。</div>')+'</section>'+side()+'</div>';byId('scope').onchange=e=>{flashScope=e.target.value;flashP=pickFlash();flipped=false;renderFlash();byId('scope').focus()};byId('startEasy').onclick=()=>{flashScope='1';flashP=pickFlash();flipped=false;renderFlash()};if(flashP){if(!flipped)document.getElementById('flip').onclick=()=>{flipped=true;render()};else for(const [id,ok] of [['hard',false],['easy',true]])document.getElementById(id).onclick=()=>{save(flashP,ok?'right':'wrong');flashCount++;flashP=pickFlash(flashP);flipped=false;render()}}}
+function renderFlash() {
+  main.innerHTML = intro('暗記カード','決まり字を見て、下の句を思い出してから答えを確認。')
+    + statHtml() + `<div class="workspace"><section class="panel flash"><div class="settings">${scopeHTML(flashScope)}</div>
+    ${flashP ? `${promptHTML(flashP, 'key', flashP.keyLength + '字決まり')}
+    <div class="answer">${flipped ? `${flashP.lower}<p class="sub">${flashP.upper} · ${flashP.author}</p>${detailButton(flashP)}`
+      : '下の句を思い出してみよう。'}</div>
+    <div class="flash-buttons">${flipped ? '<button class="secondary" id="hard">まだ覚えてない</button><button class="primary" id="easy">覚えていた</button>'
+      : '<button class="primary" id="flip">答えを見る</button>'}</div>` : '<div class="empty">出題できる札がありません。</div>'}</section>${side()}</div>`;
+  function setScope(value) {
+    study.close(flashLog, 'complete');
+    flashLog = null;
+    flashScope = value;
+    flashP = pickFlash();
+    flipped = false;
+    updateStorageNotice();
+    renderFlash();
+    byId('scope').focus();
+  }
+  byId('scope').onchange = e => setScope(e.target.value);
+  byId('startEasy').onclick = () => setScope('1');
+  if (!flashP) return;
+  if (!flipped) {
+    byId('flip').onclick = () => {
+      flipped = true;
+      renderFlash();
+      byId('hard').focus({preventScroll:true});
+    };
+    return;
+  }
+  for (const [button, outcome] of [['hard','forgotten'],['easy','remembered']]) {
+    byId(button).onclick = () => {
+      flashLog ??= study.begin('flash', {scope:flashScope});
+      study.record(flashLog, {poemId:flashP.id, outcome});
+      flashCount++;
+      flashP = pickFlash(flashP);
+      flipped = false;
+      updateStorageNotice();
+      renderFlash();
+      byId('flip')?.focus({preventScroll:true});
+    };
+  }
+}
 function card(p){return '<article class="poem" tabindex="0" role="button" data-id="'+p.id+'"><div class="poem-top"><span>第'+p.id+'首 · '+p.author+'</span><span>'+(mastered(p)?'習得済':p.key.length+'字')+'</span></div><div class="key">'+p.key+'</div><p>'+p.upper+'</p><p class="lower">'+p.lower+'</p></article>'}
 function listResults(){let a=poems.filter(p=>(filter==='all'||(filter==='mastered'?mastered(p):p.key.length===Number(filter)))&&[p.upper,p.lower,p.key,p.keyReading??p.key,p.author,String(p.id)].some(x=>normalize(x).includes(normalize(search))));document.getElementById('results').innerHTML=a.length?a.map(card).join(''):'<p class="empty">該当する札がありません。</p>';document.getElementById('count').textContent=a.length+'首';document.querySelectorAll('.poem').forEach(b=>{const open=()=>openDetail(poems[Number(b.dataset.id)-1], true);b.onclick=open;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}}})}
 function renderList(){main.innerHTML=intro('100首一覧','決まり字・上の句・下の句・歌人名で探せます。')+'<div class="filters"><input id="search" placeholder="歌・決まり字・作者を検索" aria-label="検索"><select id="filter" aria-label="絞り込み">'+[['all','全100首'],['1','1字決まり'],['2','2字決まり'],['3','3字決まり'],['4','4字決まり'],['5','5字決まり'],['6','6字決まり'],['mastered','習得済み']].map(([v,t])=>'<option value="'+v+'" '+(filter===v?'selected':'')+'>'+t+'</option>').join('')+'</select></div><p id="count" class="sub" style="margin-bottom:10px"></p><div class="list" id="results"></div>';let input=document.getElementById('search');input.value=search;input.oninput=e=>{search=e.target.value;listResults()};document.getElementById('filter').onchange=e=>{filter=e.target.value;listResults()};listResults()}
-function renderReview(){let a=poems.filter(isWeak).sort((a,b)=>stats(b).wrong-stats(a).wrong);main.innerHTML=intro('苦手札復習','間違えた札を集中して覚え直す。')+statHtml()+'<section class="panel"><div class="intro"><h2 style="margin:0">復習対象 '+a.length+'首</h2><button id="practice" class="primary" '+(!a.length?'disabled':'')+'>苦手札だけ練習</button></div>'+(a.length?a.map(p=>'<div class="review-row"><div><div class="key">'+p.key+'</div><p class="sub">'+p.lower+'</p></div><span class="tag">誤答 '+stats(p).wrong+'回 · 連続 '+stats(p).streak+'/3</span></div>').join(''):'<div class="empty">まだ苦手札はありません。クイズで腕試ししましょう。</div>')+'</section>';document.getElementById('practice').onclick=()=>{page='quiz';scope='weak';focusIds=null;startQuiz()}}
+function renderReview() {
+  const difficulty = p => stats(p).wrong + stats(p).skip + stats(p).touches;
+  const weak = poems.filter(isWeak).sort((a,b) => difficulty(b) - difficulty(a));
+  main.innerHTML = intro('苦手札復習','誤答・スキップ・お手つきがあった札を覚え直す。') + statHtml() +
+    `<section class="panel"><div class="intro"><h2>復習対象 ${weak.length}首</h2>
+      <button id="practice" class="primary" ${weak.length ? '' : 'disabled'}>苦手札だけ練習</button></div>
+      ${weak.length ? weak.map(p => {
+        const record = stats(p);
+        return `<div class="review-row"><div><div class="key">${p.key}</div><p>${p.lower}</p>
+          <p class="sub">誤答 ${record.wrong}回 · スキップ ${record.skip}回 · お手つき ${record.touches}回 · 連続正解 ${record.streak}/${LEARNING.masteryStreak}</p>
+          </div>${detailButton(p)}</div>`;
+      }).join('') : '<p class="empty">まだ苦手札はありません。クイズで腕試ししましょう。</p>'}</section>`;
+  byId('practice').onclick = () => { page = 'quiz'; scope = 'weak'; focusIds = null; startQuiz(); };
+}
+const dateFormat = new Intl.DateTimeFormat('ja-JP', {dateStyle:'medium', timeStyle:'short'});
+function renderHistory() {
+  const modes = [['quiz','爆速クイズ'],['karuta','実戦かるた'],['flash','暗記カード']];
+  const history = study.history;
+  main.innerHTML = intro('学習記録','このブラウザでの練習の履歴。') + statHtml() +
+    modes.map(([mode,label]) => {
+      const sessions = history.filter(session => session.mode === mode);
+      return `<section class="panel history"><h2>${label}</h2>
+      ${sessions.length ? sessions.map(session => {
+        const {events, status} = session;
+        const count = outcome => events.filter(event => event.outcome === outcome).length;
+        const result = summarize(events);
+        const figures = mode === 'quiz' ? `正解 ${result.right} · 誤答 ${result.wrong} · スキップ ${result.skip} · 正答率 ${result.accuracy === null ? '—' : result.accuracy + '%'}`
+          : mode === 'karuta' ? `取得 ${count('right')}枚 · お手つき ${count('touch')}回`
+          : `覚えていた ${count('remembered')}枚 · まだ覚えていない ${count('forgotten')}枚`;
+        const validDate = new Date(session.startedAt);
+        const date = Number.isFinite(validDate.getTime()) ? dateFormat.format(validDate) : '日時不明';
+        return `<div class="review-row"><div><p>${date} · ${{complete:'完了',interrupted:'途中終了',active:'未完了'}[status]}</p>
+          <p class="sub">${figures}${mode === 'flash' ? '' : ` · 正解時の中央値 ${seconds(result.median)}`}</p></div>
+          ${mode === 'flash' ? '' : `<span class="tag">${seconds(session.elapsedMs)}</span>`}</div>`;
+      }).join('') : '<p class="sub">練習履歴はありません。</p>'}</section>`;
+    }).join('');
+}
 function render() {
   if (!poems.length) return;
+  updateStorageNotice();
   renderNav();
-  ({quiz:renderQuiz, result:renderResult, karuta:renderKaruta, karutaResult:renderKarutaResult, flash:renderFlash, list:renderList, review:renderReview}[page])();
+  ({quiz:renderQuiz, result:renderResult, karuta:renderKaruta, karutaResult:renderKarutaResult, flash:renderFlash, list:renderList, review:renderReview, history:renderHistory}[page])();
 }
 document.addEventListener('keydown', event => {
   if (event.repeat && (event.key === 'Enter' || event.key === ' ' || /^[1-4]$/.test(event.key))) {
-    if (page === 'quiz' && quiz) event.preventDefault();
+    if ((page === 'quiz' && quiz) || (page === 'karuta' && karuta) || page === 'flash') event.preventDefault();
     return;
   }
   if (detail.open || page !== 'quiz' || !quiz || event.defaultPrevented || event.isComposing ||
