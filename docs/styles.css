@@ -17,3 +17,16 @@ button.plain:disabled { cursor: default; opacity: .45; }
 .detail-verse { margin-top: 12px; padding: 12px; background: var(--paper); font: 19px/1.8 "Yu Mincho", serif; border-radius: 8px; }
 .review-row > button { flex-shrink: 0; }
 .flash .answer button { display: block; margin: 0 auto; font-size: 14px; }
+
+.karuta-panel { padding-top: 0; }
+.karuta-prompt { position: sticky; top: 0; z-index: 1; padding: 8px 0 12px; background: var(--white); border-bottom: 1px solid var(--line); }
+.karuta-verse { padding: 10px 12px; border-radius: 8px; background: var(--green); color: white; font: 22px/1.5 "Yu Mincho", serif; }
+.karuta-message { margin-top: 5px; min-height: 1.5em; color: var(--muted); font-size: 14px; }
+.karuta-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 9px; padding-top: 12px; }
+.karuta-card { display: grid; place-items: center; min-height: 136px; padding: 10px 5px; border: 1px solid #a9b7a5; border-radius: 7px; background: #fcfbf5; font: 17px/1.35 "Yu Mincho", serif; scroll-margin-top: 170px; }
+.karuta-card > span { writing-mode: vertical-rl; }
+.karuta-card > span > span { display: block; }
+.karuta-card:not(:disabled):hover { background: #edf4e9; border-color: var(--green); }
+.karuta-card:disabled { cursor: default; }
+.karuta-card.taken { background: #e8eae1; border-style: dashed; }
+.karuta-card.taken > span { visibility: hidden; }
